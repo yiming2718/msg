@@ -21,6 +21,6 @@ function getMessages() {
 // 設定前端頁面
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('index')
-         .setTitle(MY_TITLE);
+         .setTitle(MY_TITLE)
          .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover');
 }
