@@ -4,7 +4,7 @@
 
 留言不需要註冊帳號，送出後會存進 Google 試算表。這個專案主要是拿來練習前端開發，以及串接 Google Apps Script 與 Google Sheets。
 
-**線上版本：** [匿名留言板](https://script.google.com/macros/s/AKfycbybwJuz5dCB4jku0RihI11GDsJ_7Fk6rW_0QGrQrPzl7S8OorYfsn9LZ6ugz7Qu7vo/exec)
+**線上版本：** [匿名留言板](https://script.google.com/macros/s/AKfycbxdGcKwBuUr49wufBoxZY89oYpDxp-ArjklX67OiOROjC9GhcslAGn6INH6PNCXyKhF/exec)
 
 ## 功能
 
@@ -81,6 +81,6 @@ Message-Board/
 
 ## 注意事項
 
-- 如果修改了 Apps Script 程式碼，可能需要建立新版本並重新部署，線上網站才會套用變更。
+- 如果修改了 Apps Script 程式碼，需要建立新版本並新增部署，線上網站才會套用變更。
 - 公開留言板可能收到垃圾訊息或惡意請求，正式公開前加入輸入驗證、提交頻率限制及其他防濫用措施。
-- 不要將敏感資訊或個資直接寫入公開的程式碼或試算表。
+- 不要將機敏資訊直接寫入公開的程式碼或試算表。
