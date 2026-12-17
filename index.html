@@ -289,9 +289,13 @@
     .toast.success .dot { background: var(--ok); }
     .toast.error .dot { background: var(--danger); }
 
-    .sr-only {
-      position: absolute; width: 1px; height: 1px;
-      overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+    /* 防機器人欄位：真人看不到，機器人常會自動填 */
+    .hp {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
     }
 
     /* ---------- 手機版 ---------- */
@@ -343,7 +347,7 @@
     <section class="sky">
       <div class="moon" id="moon" aria-hidden="true"></div>
       <h1>🐾YM的嗷嗷專區🐾</h1>
-      <p>2026 快結束了，有沒有什麼話想對 YM 說?</p>
+      <p id="subtitle">2026 快結束了，有沒有什麼話想對 YM 說？</p>
     </section>
 
     <form class="form" id="form" novalidate>
@@ -356,6 +360,11 @@
         <label for="message">留言</label>
         <textarea id="message" maxlength="1000" placeholder="想問的問題，或想對 YM 說的話…" aria-describedby="counter"></textarea>
         <span class="counter" id="counter">0 / 1000</span>
+      </div>
+
+      <div class="hp" aria-hidden="true">
+        <label for="website">請勿填寫此欄</label>
+        <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
       </div>
 
       <p class="hint">按 <kbd>Ctrl</kbd> + <kbd>Enter</kbd> 也能送出</p>
@@ -383,6 +392,10 @@
     const btnText = document.getElementById('btn-text');
     const moon = document.getElementById('moon');
     let isSubmitting = false;
+
+    // 副標題年份自動更新
+    document.getElementById('subtitle').textContent =
+      `${new Date().getFullYear()} 快結束了，有沒有什麼話想對 YM 說？`;
 
     // 星星（固定位置，不閃爍，保持安靜）
     (function drawStars() {
@@ -464,21 +477,13 @@
       btnText.textContent = loading ? '送出中…' : '送出留言';
     }
 
-    // 在 GAS 以外（例如本機預覽）沒有 google.script.run，用模擬版本代替
-    function getRunner() {
-      if (window.google && google.script && google.script.run) return google.script.run;
-      console.warn('找不到 google.script.run，使用預覽模式模擬送出');
-      let ok, fail;
-      const runner = {
-        withSuccessHandler(fn) { ok = fn; return runner; },
-        withFailureHandler(fn) { fail = fn; return runner; },
-        submitToSheet(name, message) {
-          console.log('[預覽] submitToSheet', { name, message });
-          setTimeout(() => ok && ok(), 900);
-        }
-      };
-      return runner;
-    }
+    
+    const API_URL = 'https://script.google.com/macros/s/AKfycbzO1Qx0_xeirmtccQMhC2BOCsOxC1c_GM5tOhTmBIpJ0SpyiHRRZZKGc-w-Sl1CmpoR/exec'; 
+    /*****
+    ****⚠️ 這邊請換成你自己的 GAS 網頁應用程式網址（新增部屬作業後，GAS會給你一串網址，格式是https://script.google.com/macros/s/....../exec）
+    ******/
+    const TIMEOUT_MS = 15000; // GAS 冷啟動偶爾要好幾秒，超過 15 秒視為失敗
+    const honeypot = document.getElementById('website');
 
     function submitMessage() {
       if (isSubmitting) return;
@@ -495,8 +500,19 @@
 
       setLoading(true);
 
-      getRunner()
-        .withSuccessHandler(() => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+
+      fetch(API_URL, {
+        method: 'POST',
+        // 用 text/plain 可避開 CORS 預檢，GAS 才收得到
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ name, message, website: honeypot.value }),
+        signal: controller.signal
+      })
+        .then(res => res.json())
+        .then(data => {
+          if (!data.ok) throw new Error(data.error || 'unknown');
           showToast('留言已送出，YM 會看到的');
           sendPawToMoon();
           nameInput.value = '';
@@ -504,12 +520,18 @@
           updateCounter();
           setTimeout(() => setLoading(false), 800);
         })
-        .withFailureHandler((err) => {
+        .catch(err => {
           console.error(err);
-          showToast('留言沒有送出，請檢查網路後再按一次', 'error');
+          let msg = '留言沒有送出，請檢查網路後再按一次';
+          if (err.name === 'AbortError') {
+            msg = '伺服器太久沒回應，請稍後再按一次';
+          } else if (err.message === 'rate_limited') {
+            msg = '現在留言的人有點多，請過一分鐘再送出';
+          }
+          showToast(msg, 'error');
           setLoading(false);
         })
-        .submitToSheet(name, message);
+        .finally(() => clearTimeout(timer));
     }
 
     form.addEventListener('submit', (e) => {
