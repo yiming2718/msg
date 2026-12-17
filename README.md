@@ -27,7 +27,6 @@
 Message-Board/
 ├── index.html    # 前端頁面
 ├── Code.gs       # Apps Script 後端程式
-├── image/        # 使用的圖片
 └── README.md
 ```
 
