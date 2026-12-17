@@ -1,10 +1,12 @@
 # Message Board
 
+( 這個是舊版本，當前版本是部屬在 GitHub Pages 上，因此readme請供參考:D )
+
 一個使用 Google Apps Script 和 Google Sheets 製作的匿名留言板。
 
 留言不需要註冊帳號，送出後會存進 Google 試算表。這個專案主要是拿來練習前端開發，以及串接 Google Apps Script 與 Google Sheets。
 
-**線上版本：** [匿名留言板](https://script.google.com/macros/s/AKfycbxdGcKwBuUr49wufBoxZY89oYpDxp-ArjklX67OiOROjC9GhcslAGn6INH6PNCXyKhF/exec)
+**線上版本：** [匿名留言板](https://yiming2718.github.io/message-board/)
 
 ## 功能
 
