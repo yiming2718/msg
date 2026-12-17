@@ -11,7 +11,7 @@ function submitToSheet(name, message) {
 
 
 // 讀取留言資料並回傳 JSON
-function getMessages() {
+function getMessages_() {
   const sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName(SHEET_NAME);
   const data = sheet.getDataRange().getValues();
   data.shift(); // 移除表頭
