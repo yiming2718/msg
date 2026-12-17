@@ -13,14 +13,15 @@ const MAX_NAME_LEN = 30;
 const MAX_MESSAGE_LEN = 1000;
 const MAX_PER_MINUTE = 15; // 設定整個留言板每分鐘最多收幾則訊息
 
+
 // 前端用 fetch 送出留言時呼叫
 function doPost(e) {
   try {
     const data = JSON.parse((e && e.postData && e.postData.contents) || '{}');
 
-    // 防機器人
     if (data.website) return jsonOutput_({ ok: true });
 
+    checkRateLimit_();
     submitToSheet_(data.name, data.message);
     return jsonOutput_({ ok: true });
   } catch (err) {
@@ -30,7 +31,16 @@ function doPost(e) {
 
 // 直接打開網址時顯示，用來確認部署成功
 function doGet() {
-  return jsonOutput_({ ok: true, msg: 'API 運作中' });
+  return jsonOutput_({ ok: true, msg: 'YM 留言 API 運作中' });
+}
+
+// 頻率限制：GAS 拿不到訪客 IP，所以是限制整個留言板
+function checkRateLimit_() {
+  const cache = CacheService.getScriptCache();
+  const key = 'rate_' + Math.floor(Date.now() / 60000); // 每分鐘一個計數器
+  const count = Number(cache.get(key) || 0);
+  if (count >= MAX_PER_MINUTE) throw new Error('rate_limited');
+  cache.put(key, String(count + 1), 120);
 }
 
 // 儲存留言至 Google Sheets
@@ -70,12 +80,4 @@ function jsonOutput_(obj) {
   return ContentService
     .createTextOutput(JSON.stringify(obj))
     .setMimeType(ContentService.MimeType.JSON);
-}
-
-function checkRateLimit_() {
-  const cache = CacheService.getScriptCache();
-  const key = 'rate_' + Math.floor(Date.now() / 60000); // 每分鐘一個計數器
-  const count = Number(cache.get(key) || 0);
-  if (count >= MAX_PER_MINUTE) throw new Error('rate_limited');
-  cache.put(key, String(count + 1), 120);
 }
