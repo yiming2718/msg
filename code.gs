@@ -9,15 +9,6 @@ function submitToSheet(name, message) {
   sheet.getRange(lastRow + 1, 1, 1, 3).setValues([[new Date(), name, message]]);
 }
 
-
-// 讀取留言資料並回傳 JSON
-function getMessages_() {
-  const sheet = SpreadsheetApp.openById(SHEET_ID).getSheetByName(SHEET_NAME);
-  const data = sheet.getDataRange().getValues();
-  data.shift(); // 移除表頭
-  return data.map(row => ({ name: row[1], message: row[2] }));
-}
-
 // 設定前端頁面
 function doGet() {
   return HtmlService.createHtmlOutputFromFile('index')
